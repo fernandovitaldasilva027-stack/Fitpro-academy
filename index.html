@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>FitPro Academy</title>
+<style>
+:root{--bg:#0b1220;--panel:#141f30;--panel2:#1b2a40;--text:#f4f7fb;--muted:#a9b6c8;--accent:#7ee081;--line:#2b3b52}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2d,#080d16);color:var(--text);font:16px system-ui,Arial,sans-serif}
+header{padding:24px 18px;background:#101827;border-bottom:1px solid var(--line)}.wrap{max-width:780px;margin:auto;padding:16px}.logo{font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:800}h1{font-size:27px;margin:7px 0}h2{font-size:19px;margin:0 0 13px}p{color:var(--muted);line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:13px 0}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text);font:inherit}
+button{border:0;border-radius:11px;background:var(--accent);color:#102016;font-weight:800;padding:13px 15px;width:100%;margin-top:13px;font-size:15px}button.alt{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button{margin:0}.hidden{display:none}.muted{color:var(--muted);font-size:13px}.person{border-top:1px solid var(--line);padding:12px 0}.pill{font-size:11px;color:var(--accent);font-weight:700}.exercise{padding:10px 0;border-top:1px solid var(--line)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101827">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+\n</head>
+<body>
+<header><div class="wrap" style="padding:0"><div class="logo">FITPRO ACADEMY • VERSÃO 2</div><h1>Treinos organizados para cada participante.</h1><p>Protótipo para testar o fluxo de participante e instrutor.</p></div></header>
+<main class="wrap">
+<div class="tabs"><button id="tabMember" onclick="showTab('member')">Participante</button><button class="alt" id="tabCoach" onclick="showTab('coach')">Instrutor</button></div>
+<section id="member">
+<div class="card"><h2>Cadastro do participante</h2>
+<label>Nome</label><input id="name" placeholder="Nome completo">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Idade</label><input id="age" type="number" min="13" max="100" placeholder="Anos"></div><div><label>Peso (kg)</label><input id="weight" type="number" min="1" max="500" step=".1" placeholder="Ex.: 70"></div></div>
+<label>Altura (cm)</label><input id="height" type="number" min="50" max="250" placeholder="Ex.: 170">
+<label>Objetivo</label><select id="goal"><option>Condicionamento físico</option><option>Ganhar força</option><option>Melhorar resistência</option><option>Saúde e bem-estar</option></select>
+<label>Experiência</label><select id="level"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select>
+<label>Dias disponíveis por semana</label><select id="days"><option value="2">2 dias</option><option value="3">3 dias</option><option value="4" selected>4 dias</option><option value="5">5 dias</option></select>
+<button onclick="saveMember()">Salvar cadastro e ver sugestão</button>
+<p class="muted">As sugestões são gerais. Um profissional de educação física deve avaliar e ajustar exercícios, cargas e descansos. Peso e altura, isoladamente, não definem um treino.</p></div>
+<div class="card hidden" id="memberPlan"><h2 id="hello"></h2><p id="profileSummary"></p><div id="plan"></div></div>
+</section>
+<section id="coach" class="hidden">
+<div class="card"><h2>Painel do instrutor</h2><p>Veja os cadastros feitos neste aparelho de teste.</p><label>Nome do instrutor</label><input id="coachName" placeholder="Nome do instrutor"><button onclick="saveCoach()">Salvar identificação</button><p id="coachGreeting" class="pill"></p></div>
+<div class="card"><h2>Participantes cadastrados</h2><div id="membersList" class="muted">Nenhum participante cadastrado neste aparelho.</div></div>
+<div class="card"><h2>Importante sobre esta versão</h2><p>Este painel é apenas uma demonstração local. Ainda não tem senha segura, banco de dados online nem sincronização entre celulares. Esses recursos serão necessários para uso real em uma academia.</p></div>
+</section>
+</main><footer>FitPro Academy • Protótipo de desenvolvimento • Dados salvos apenas neste navegador/aparelho.</footer>
+<script>
+const $=id=>document.getElementById(id);
+function showTab(which){$('member').classList.toggle('hidden',which!=='member');$('coach').classList.toggle('hidden',which!=='coach');$('tabMember').classList.toggle('alt',which!=='member');$('tabCoach').classList.toggle('alt',which!=='coach');if(which==='coach')renderMembers();}
+function getMembers(){return JSON.parse(localStorage.getItem('fitpro_members_v2')||'[]');}
+function saveMember(){
+ const p={id:Date.now(),name:$('name').value.trim(),age:$('age').value,weight:$('weight').value,height:$('height').value,goal:$('goal').value,level:$('level').value,days:$('days').value};
+ if(!p.name||!p.age||!p.weight||!p.height||Number(p.weight)<=0||Number(p.height)<=0){alert('Preencha nome, idade, peso e altura com valores válidos.');return;}
+ let list=getMembers();list.push(p);localStorage.setItem('fitpro_members_v2',JSON.stringify(list));localStorage.setItem('fitpro_active_member',String(p.id));renderPlan(p);alert('Cadastro salvo neste aparelho!');}
+function renderPlan(p){$('memberPlan').classList.remove('hidden');$('hello').textContent='Olá, '+p.name+'!';$('profileSummary').textContent=`${p.weight} kg • ${p.height} cm • ${p.goal} • ${p.level} • ${p.days} dias por semana`;
+const sessions=[['Dia A • Corpo todo',['Aquecimento leve — 5 a 8 min','Agachamento até um banco — 2 séries confortáveis','Flexão na parede ou banco — 2 séries confortáveis','Remada no aparelho com orientação — 2 séries confortáveis']],['Dia B • Movimento',['Caminhada ou bicicleta leve — 8 a 12 min','Mobilidade de ombros e quadril — 5 min','Ponte de quadril — 2 séries confortáveis']],['Dia C • Corpo todo',['Aquecimento leve — 5 a 8 min','Sentar e levantar de um banco — 2 séries confortáveis','Puxada no aparelho com orientação — 2 séries confortáveis','Caminhada leve — 5 min']],['Dia D • Resistência',['Caminhada confortável — 10 min','Exercícios de mobilidade — 5 min','Alongamento leve, sem forçar — 5 min']],['Dia E • Atividade leve',['Caminhada confortável ou bicicleta leve — 10 a 15 min','Mobilidade geral — 5 min']]];
+$('plan').innerHTML=sessions.slice(0,Number(p.days)).map((s,i)=>`<div class="exercise"><strong>${s[0]}</strong>${s[1].map(x=>`<div class="muted">• ${x}</div>`).join('')}<label><input type="checkbox" style="width:auto" onchange="markProgress(${p.id},${i},this.checked)"> Marcar como concluído</label></div>`).join('');}
+function markProgress(id,i,v){let all=JSON.parse(localStorage.getItem('fitpro_progress')||'{}');all[id]=all[id]||{};all[id][i]=v;localStorage.setItem('fitpro_progress',JSON.stringify(all));}
+function saveCoach(){let n=$('coachName').value.trim();if(!n){alert('Digite o nome do instrutor.');return;}localStorage.setItem('fitpro_coach',n);$('coachGreeting').textContent='Instrutor: '+n;}
+function renderMembers(){let a=getMembers();$('membersList').innerHTML=a.length?a.map(p=>`<div class="person"><strong>${esc(p.name)}</strong><div class="muted">${esc(p.age)} anos • ${esc(p.weight)} kg • ${esc(p.height)} cm</div><div class="pill">${esc(p.goal)} • ${esc(p.days)} dias/semana</div></div>`).join(''):'Nenhum participante cadastrado neste aparelho.';let n=localStorage.getItem('fitpro_coach');if(n){$('coachName').value=n;$('coachGreeting').textContent='Instrutor: '+n;}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+}
+</script>
+</body></html>
